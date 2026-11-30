@@ -1,0 +1,19 @@
+# インターン新着ウォッチャーの設定
+
+[collect]
+# 収集するサイト（不要なものは消してください）
+sites = ["UT-Board", "Wantedly", "InfrA"]
+# 初回に読む一覧ページ数（サイトごと）。1ページあたり UT-Board 20件 / Wantedly 10件 / InfrA 約50件
+initial_pages = { "UT-Board" = 40, "Wantedly" = 15, "InfrA" = 8 }
+# 2回目以降に読む最大ページ数（既知の求人だけのページに達したらそこで止まります）
+max_pages = 6
+# 新着求人の詳細ページを読んで時給・勤務地・リモート可否を補う件数の上限（1回あたり）
+detail_limit = 40
+# 前回の収集からこの時間（時間）たっていなければ収集をスキップ
+min_interval_hours = 2
+
+[open]
+# PCを開いた（スリープ解除・ログイン）とみなす空白時間（分）
+wake_gap_minutes = 40
+# 新着が0件のときもダッシュボードを開くか
+open_when_no_new = false

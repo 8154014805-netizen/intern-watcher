@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>インターン新着</title>
+<style>
+:root {
+  --bg: #f6f6f3; --panel: #ffffff; --ink: #1d1d1b; --sub: #6b6b66; --line: #e3e2dc;
+  --accent: #2f5bd3; --accent-soft: #e8eefc; --new: #d9480f; --new-soft: #fff0e6;
+  --star: #e8a400; --chip: #f0efea;
+  --ut: #6c3fc4; --wantedly: #1d8fe1; --infra: #0f9d6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615; --panel: #1f1f1d; --ink: #ecebe6; --sub: #9c9b94; --line: #33332f;
+    --accent: #7da2ff; --accent-soft: #232c45; --new: #ff8a4c; --new-soft: #3a2418;
+    --star: #ffc53d; --chip: #2a2a27;
+    --ut: #a98bff; --wantedly: #5ab4ff; --infra: #3fd09b;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+a { color: inherit; }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.head-inner { max-width: 1240px; margin: 0 auto; padding: 14px 20px; display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+h1 { font-size: 18px; margin: 0; letter-spacing: .02em; }
+.updated { color: var(--sub); font-size: 12px; }
+.stats { margin-left: auto; display: flex; gap: 14px; font-size: 13px; color: var(--sub); }
+.stats b { color: var(--ink); font-size: 15px; }
+.stats .newcount b { color: var(--new); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 18px 20px 60px; display: grid; grid-template-columns: 280px 1fr; gap: 22px; align-items: start; }
+aside { position: sticky; top: 68px; max-height: calc(100vh - 84px); overflow: auto; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.f { margin-bottom: 16px; }
+.f > label, .f > .lbl { display: block; font-size: 12px; font-weight: 600; color: var(--sub); margin-bottom: 6px; }
+input[type=text], input[type=search], select { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--ink); font: inherit; }
+.check { display: flex; align-items: center; gap: 6px; font-size: 13px; margin: 4px 0; cursor: pointer; }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--ink); padding: 6px 0; font: inherit; font-size: 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent); color: #fff; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chips button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 2px 9px; font: inherit; font-size: 12px; cursor: pointer; }
+.chips button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.hint { font-size: 11px; color: var(--sub); margin-top: 4px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.btn { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.presets { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.presets span { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; overflow: hidden; }
+.presets span button { border: 0; background: transparent; color: var(--ink); padding: 2px 8px; cursor: pointer; font: inherit; font-size: 12px; }
+.presets span button.x { color: var(--sub); padding-left: 0; }
+
+.toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--sub); font-size: 13px; }
+.toolbar select { width: auto; margin-left: auto; }
+.list { display: grid; gap: 10px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; position: relative; }
+.card.is-new { border-left: 3px solid var(--new); }
+.card.hidden-item { opacity: .5; }
+.meta { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--sub); margin-bottom: 4px; flex-wrap: wrap; }
+.site { font-weight: 700; font-size: 11px; padding: 1px 7px; border-radius: 4px; color: #fff; }
+.site.UT-Board { background: var(--ut); } .site.Wantedly { background: var(--wantedly); } .site.InfrA { background: var(--infra); }
+.newb { font-weight: 700; font-size: 11px; color: var(--new); background: var(--new-soft); padding: 1px 7px; border-radius: 4px; }
+.title { font-size: 15px; font-weight: 600; line-height: 1.45; margin: 2px 60px 4px 0; }
+.title a { text-decoration: none; }
+.title a:hover { color: var(--accent); text-decoration: underline; }
+.company { font-size: 13px; color: var(--sub); margin-bottom: 8px; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; margin-bottom: 8px; }
+.facts .k { color: var(--sub); margin-right: 3px; }
+.facts .wage { font-weight: 700; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.tags span { background: var(--chip); border-radius: 4px; padding: 0 6px; font-size: 11px; color: var(--sub); }
+.summary { font-size: 12.5px; color: var(--sub); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.actions { position: absolute; top: 12px; right: 12px; display: flex; gap: 4px; }
+.actions button { border: 1px solid var(--line); background: var(--bg); color: var(--sub); border-radius: 8px; width: 28px; height: 28px; cursor: pointer; font-size: 14px; line-height: 1; }
+.actions button.star.on { color: var(--star); border-color: var(--star); }
+.empty { text-align: center; color: var(--sub); padding: 60px 0; background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; }
+.more { display: block; margin: 16px auto 0; }
+.filter-toggle { display: none; }
+@media (max-width: 860px) {
+  .wrap { grid-template-columns: 1fr; padding: 12px 16px 60px; }
+  aside { position: static; max-height: none; display: none; }
+  aside.open { display: block; }
+  .filter-toggle { display: inline-block; }
+  .stats { margin-left: 0; }
+  .head-inner { padding: 12px 16px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-inner">
+    <h1>インターン新着</h1>
+    <span class="updated" id="updated"></span>
+    <div class="stats">
+      <span class="newcount">新着 <b id="s-new">0</b></span>
+      <span>条件に合う <b id="s-match">0</b></span>
+      <span>全 <b id="s-all">0</b></span>
+    </div>
+    <button class="btn filter-toggle" id="filter-toggle">絞り込み</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside id="filters">
+    <div class="f">
+      <span class="lbl">表示</span>
+      <div class="seg" id="view">
+        <button data-v="new">新着</button><button data-v="week">7日以内</button><button data-v="all">すべて</button><button data-v="star">★保存</button>
+      </div>
+    </div>
+    <div class="f">
+      <label for="q">キーワード</label>
+      <input type="search" id="q" placeholder="例: マーケ AI">
+      <div class="hint">スペース区切りで AND、「|」で OR（例: エンジニア|データ）</div>
+    </div>
+    <div class="f">
+      <label for="ex">除外キーワード</label>
+      <input type="search" id="ex" placeholder="例: テレアポ 営業代行">
+    </div>
+    <div class="f">
+      <span class="lbl">サイト</span>
+      <div id="sites"></div>
+    </div>
+    <div class="f">
+      <label for="wage">時給</label>
+      <select id="wage">
+        <option value="0">指定なし</option>
+        <option value="1100">1,100円以上</option><option value="1200">1,200円以上</option>
+        <option value="1300">1,300円以上</option><option value="1500">1,500円以上</option>
+        <option value="1800">1,800円以上</option><option value="2000">2,000円以上</option>
+      </select>
+      <label class="check"><input type="checkbox" id="wage-unknown" checked>時給の記載がない求人も含める</label>
+    </div>
+    <div class="f">
+      <label for="days">勤務日数</label>
+      <select id="days">
+        <option value="0">指定なし</option>
+        <option value="1">週1日から働ける</option><option value="2">週2日以下から働ける</option>
+        <option value="3">週3日以下から働ける</option>
+      </select>
+      <label class="check"><input type="checkbox" id="days-unknown" checked>日数の記載がない求人も含める</label>
+    </div>
+    <div class="f">
+      <label for="loc">勤務地</label>
+      <input type="search" id="loc" placeholder="例: 渋谷 新宿 東京">
+      <div class="hint">スペース区切りのどれかを含む（OR）</div>
+      <label class="check"><input type="checkbox" id="remote">リモート可の求人だけ</label>
+    </div>
+    <div class="f">
+      <span class="lbl">職種</span>
+      <div class="chips" id="occ"></div>
+    </div>
+    <div class="f">
+      <label class="check"><input type="checkbox" id="show-hidden">非表示にした求人も表示</label>
+    </div>
+    <div class="f">
+      <span class="lbl">よく使う条件</span>
+      <div class="row2">
+        <button class="btn" id="save-preset">今の条件を保存</button>
+        <button class="btn" id="reset">条件をリセット</button>
+      </div>
+      <div class="presets" id="presets"></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <span id="result-label"></span>
+      <select id="sort">
+        <option value="new">新しく見つかった順</option>
+        <option value="wage">時給が高い順</option>
+        <option value="days">勤務日数が少ない順</option>
+      </select>
+    </div>
+    <div class="list" id="list"></div>
+    <button class="btn more" id="more" hidden>さらに表示</button>
+  </main>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null || { postings: [], new_cutoff: null, generated_at: null };
+const SITES = ["UT-Board", "Wantedly", "InfrA"];
+const PAGE = 60;
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("iw:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("iw:" + k, JSON.stringify(v)); } catch {} },
+};
+
+const DEFAULT_FILTERS = { q: "", ex: "", sites: SITES, wage: 0, wageUnknown: true, days: 0, daysUnknown: true,
+  loc: "", remote: false, occ: [], showHidden: false, sort: "new" };
+let F = Object.assign({}, DEFAULT_FILTERS, store.get("filters", {}));
+let stars = new Set(store.get("stars", []));
+let hidden = new Set(store.get("hidden", []));
+let limit = PAGE;
+
+const isNew = p => !p.baseline && (!DATA.new_cutoff || p.first_seen > DATA.new_cutoff);
+const newCount = DATA.postings.filter(isNew).length;
+let view = newCount ? "new" : (store.get("view", "all") === "new" ? "all" : store.get("view", "all"));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = s => String(s ?? "").normalize("NFKC").toLowerCase();
+
+for (const p of DATA.postings) {
+  p._text = norm([p.title, p.company, (p.occupations || []).join(" "), (p.tags || []).join(" "), p.industry, p.summary, p.location, p.wage_text, p.days_text].join(" "));
+  p._loc = norm(p.location);
+  p._occ = norm((p.occupations || []).join(" ") + " " + p.title);
+}
+
+// 職種チップ：よく出てくる職種キーワードをまとめたもの
+const OCC_GROUPS = [
+  ["エンジニア", ["エンジニア", "開発", "プログラ"]], ["データ・AI", ["データ", "ai", "機械学習", "分析"]],
+  ["マーケティング", ["マーケ", "sns", "広告"]], ["営業・セールス", ["営業", "セールス", "インサイドセールス"]],
+  ["企画・事業開発", ["企画", "事業開発", "新規事業", "経営"]], ["コンサル", ["コンサル"]],
+  ["デザイン", ["デザイン", "ui", "ux"]], ["ライター・編集", ["ライター", "編集", "記事", "コンテンツ"]],
+  ["人事・採用", ["人事", "採用"]], ["事務・バックオフィス", ["事務", "アシスタント", "バックオフィス", "経理"]],
+  ["動画・クリエイティブ", ["動画", "映像", "クリエイ"]], ["カスタマーサクセス", ["カスタマー", "cs"]],
+];
+
+function matches(p) {
+  if (!F.sites.includes(p.site)) return false;
+  if (!F.showHidden && hidden.has(p.uid) && view !== "star") return false;
+  if (view === "new" && !isNew(p)) return false;
+  if (view === "week" && Date.now() - Date.parse(p.first_seen) > 7 * 864e5) return false;
+  if (view === "star" && !stars.has(p.uid)) return false;
+  for (const term of norm(F.q).split(/\s+/).filter(Boolean)) {
+    if (!term.split("|").some(t => t && p._text.includes(t))) return false;
+  }
+  for (const term of norm(F.ex).split(/\s+/).filter(Boolean)) {
+    if (p._text.includes(term)) return false;
+  }
+  if (F.wage > 0) {
+    const w = p.wage_max || p.wage_min;
+    if (w == null ? !F.wageUnknown : w < F.wage) return false;
+  }
+  if (F.days > 0) {
+    if (p.days_min == null ? !F.daysUnknown : p.days_min > F.days) return false;
+  }
+  const locs = norm(F.loc).split(/[\s,、]+/).filter(Boolean);
+  if (locs.length && !locs.some(l => p._loc.includes(l) || (l === "リモート" && p.remote))) return false;
+  if (F.remote && !p.remote) return false;
+  if (F.occ.length) {
+    const ok = F.occ.some(name => (OCC_GROUPS.find(g => g[0] === name) || [, []])[1].some(k => p._occ.includes(k)));
+    if (!ok) return false;
+  }
+  return true;
+}
+
+function sorted(list) {
+  const by = {
+    new: (a, b) => (b.first_seen > a.first_seen) - (b.first_seen < a.first_seen) || (b.published_at || "").localeCompare(a.published_at || ""),
+    wage: (a, b) => ((b.wage_max || b.wage_min || 0) - (a.wage_max || a.wage_min || 0)),
+    days: (a, b) => ((a.days_min ?? 9) - (b.days_min ?? 9)),
+  }[F.sort];
+  return list.slice().sort(by);
+}
+
+function ago(iso) {
+  if (!iso) return "";
+  const m = (Date.now() - Date.parse(iso)) / 6e4;
+  if (m < 60) return Math.max(1, Math.round(m)) + "分前";
+  if (m < 1440) return Math.round(m / 60) + "時間前";
+  return Math.round(m / 1440) + "日前";
+}
+
+function wageLabel(p) {
+  if (p.wage_min) return "時給 " + p.wage_min.toLocaleString() + "円" + (p.wage_max ? "〜" + p.wage_max.toLocaleString() + "円" : "〜");
+  return p.wage_text ? p.wage_text.slice(0, 30) : "";
+}
+
+function card(p) {
+  const nw = isNew(p), st = stars.has(p.uid), hd = hidden.has(p.uid);
+  const facts = [];
+  const wl = wageLabel(p);
+  if (wl) facts.push(`<span class="wage">${esc(wl)}</span>`);
+  if (p.days_min) facts.push(`<span><span class="k">勤務</span>週${p.days_min}日〜</span>`);
+  if (p.location) facts.push(`<span><span class="k">場所</span>${esc(p.location.slice(0, 40))}</span>`);
+  if (p.remote) facts.push(`<span>リモート可</span>`);
+  const when = p.baseline ? "" : `${ago(p.first_seen)}に検出`;
+  return `<article class="card ${nw ? "is-new" : ""} ${hd ? "hidden-item" : ""}" data-uid="${esc(p.uid)}">
+    <div class="meta"><span class="site ${esc(p.site)}">${esc(p.site)}</span>${nw ? '<span class="newb">NEW</span>' : ""}<span>${esc(when)}</span></div>
+    <div class="title"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></div>
+    <div class="company">${esc(p.company)}${(p.occupations || []).length ? " ・ " + esc(p.occupations.join(" / ")) : ""}</div>
+    ${facts.length ? `<div class="facts">${facts.join("")}</div>` : ""}
+    ${(p.tags || []).length ? `<div class="tags">${p.tags.slice(0, 8).map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
+    ${p.summary ? `<div class="summary">${esc(p.summary)}</div>` : ""}
+    <div class="actions">
+      <button class="star ${st ? "on" : ""}" data-act="star" title="保存">${st ? "★" : "☆"}</button>
+      <button data-act="hide" title="${hd ? "非表示を解除" : "非表示にする"}">${hd ? "↺" : "✕"}</button>
+    </div>
+  </article>`;
+}
+
+function render() {
+  store.set("filters", F);
+  store.set("view", view);
+  const result = sorted(DATA.postings.filter(matches));
+  $("s-new").textContent = newCount;
+  $("s-match").textContent = result.length;
+  $("s-all").textContent = DATA.postings.length;
+  const labels = { new: "前回ダッシュボードを開いてから見つかった求人", week: "この7日間に見つかった求人", all: "すべての求人", star: "保存した求人" };
+  $("result-label").textContent = `${labels[view]}：${result.length}件`;
+  if (!result.length) {
+    const msg = view === "new" && !newCount ? "前回から新しく見つかった求人はありません。" : "条件に合う求人がありません。";
+    $("list").innerHTML = `<div class="empty">${msg}<br><br><button class="btn" id="show-all">すべての求人を見る</button></div>`;
+    const b = $("show-all"); if (b) b.onclick = () => { view = "all"; syncControls(); render(); };
+  } else {
+    $("list").innerHTML = result.slice(0, limit).map(card).join("");
+  }
+  $("more").hidden = result.length <= limit;
+}
+
+function syncControls() {
+  document.querySelectorAll("#view button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
+  $("q").value = F.q; $("ex").value = F.ex; $("wage").value = F.wage; $("wage-unknown").checked = F.wageUnknown;
+  $("days").value = F.days; $("days-unknown").checked = F.daysUnknown; $("loc").value = F.loc;
+  $("remote").checked = F.remote; $("show-hidden").checked = F.showHidden; $("sort").value = F.sort;
+  document.querySelectorAll("#sites input").forEach(i => i.checked = F.sites.includes(i.value));
+  document.querySelectorAll("#occ button").forEach(b => b.classList.toggle("on", F.occ.includes(b.dataset.o)));
+  renderPresets();
+}
+
+function renderPresets() {
+  const presets = store.get("presets", {});
+  $("presets").innerHTML = Object.keys(presets).map(n =>
+    `<span><button data-p="${esc(n)}">${esc(n)}</button><button class="x" data-del="${esc(n)}" title="削除">×</button></span>`).join("");
+}
+
+// ---- 初期化 ----
+$("updated").textContent = DATA.generated_at ? "最終更新 " + new Date(DATA.generated_at).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+$("sites").innerHTML = SITES.map(s => {
+  const n = DATA.postings.filter(p => p.site === s).length;
+  return `<label class="check"><input type="checkbox" value="${s}">${s} <span class="hint">(${n})</span></label>`;
+}).join("");
+$("occ").innerHTML = OCC_GROUPS.map(g => `<button data-o="${g[0]}">${g[0]}</button>`).join("");
+syncControls();
+render();
+
+const reset = () => { limit = PAGE; render(); };
+document.querySelectorAll("#view button").forEach(b => b.onclick = () => { view = b.dataset.v; syncControls(); reset(); });
+for (const [id, key] of [["q", "q"], ["ex", "ex"], ["loc", "loc"]]) $(id).addEventListener("input", e => { F[key] = e.target.value; reset(); });
+$("wage").onchange = e => { F.wage = +e.target.value; reset(); };
+$("days").onchange = e => { F.days = +e.target.value; reset(); };
+$("sort").onchange = e => { F.sort = e.target.value; reset(); };
+for (const [id, key] of [["wage-unknown", "wageUnknown"], ["days-unknown", "daysUnknown"], ["remote", "remote"], ["show-hidden", "showHidden"]])
+  $(id).onchange = e => { F[key] = e.target.checked; reset(); };
+$("sites").onchange = () => { F.sites = [...document.querySelectorAll("#sites input:checked")].map(i => i.value); reset(); };
+$("occ").onclick = e => {
+  const o = e.target.dataset.o; if (!o) return;
+  F.occ = F.occ.includes(o) ? F.occ.filter(x => x !== o) : [...F.occ, o];
+  e.target.classList.toggle("on"); reset();
+};
+$("reset").onclick = () => { F = Object.assign({}, DEFAULT_FILTERS, { sort: F.sort }); syncControls(); reset(); };
+$("save-preset").onclick = () => {
+  const name = prompt("この条件の名前（例: エンジニア・渋谷）");
+  if (!name) return;
+  const presets = store.get("presets", {}); presets[name] = F; store.set("presets", presets); renderPresets();
+};
+$("presets").onclick = e => {
+  const presets = store.get("presets", {});
+  if (e.target.dataset.p) { F = Object.assign({}, DEFAULT_FILTERS, presets[e.target.dataset.p]); syncControls(); reset(); }
+  if (e.target.dataset.del) { delete presets[e.target.dataset.del]; store.set("presets", presets); renderPresets(); }
+};
+$("more").onclick = () => { limit += PAGE; render(); };
+$("filter-toggle").onclick = () => $("filters").classList.toggle("open");
+$("list").onclick = e => {
+  const btn = e.target.closest("button[data-act]"); if (!btn) return;
+  const uid = btn.closest(".card").dataset.uid;
+  const set = btn.dataset.act === "star" ? stars : hidden;
+  set.has(uid) ? set.delete(uid) : set.add(uid);
+  store.set("stars", [...stars]); store.set("hidden", [...hidden]);
+  render();
+};
+</script>
+</body>
+</html>
